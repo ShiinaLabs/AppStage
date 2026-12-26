@@ -15,7 +15,7 @@ struct AppStageCommand: AsyncParsableCommand {
         subcommands: [
             ListCommand.self, ScenariosCommand.self, RunCommand.self, TestCommand.self,
             SnapshotCommand.self, CaptureSnapshotCommand.self, CaptureAllSnapshotsCommand.self, RecordCommand.self, CaptureAllCommand.self, VerifyCommand.self,
-            DoctorCommand.self,
+            DoctorCommand.self, CaptureOfflineCommand.self,
         ]
     )
 }

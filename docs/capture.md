@@ -292,3 +292,31 @@ is discarded, completed outputs are retained, and later Scenarios do not run.
 
 macOS requires Screen Recording permission for screen capture. Accessibility
 permission is required for real AX interaction with controls.
+
+## Offline renderer Hosts (pilot)
+
+A render engine can own its deterministic render clock without using a live
+macOS window recorder. `capture-offline` is a separate launch adapter, not a
+replacement for controlled macOS scenarios. A Host owns a small JSON catalog:
+
+```json
+{"schemaVersion":1,"host":"com.example.game","cases":[{"id":"walkthrough","executable":"capture.sh","arguments":[],"frameRate":30,"timeoutSeconds":120,"artifacts":[{"name":"clip.mov","kind":"video","width":390,"height":844,"frameCount":120},{"name":"still.png","kind":"image","width":390,"height":844},{"name":"host-metadata.json","kind":"metadata"}]}]}
+```
+
+Run an exact case in an empty output directory:
+
+```sh
+appstage capture-offline --catalog /path/to/host/capture-catalog.json \\
+  --case-id walkthrough --output-dir /path/to/artifacts
+```
+
+The executable must be local to the catalog directory and receives configured
+arguments followed by the output directory. It owns fixture creation/cleanup,
+engine startup, readiness, fixed-frame rendering, and producer-specific raw
+format conversion. It must exit nonzero on any incomplete capture. AppStage
+writes `producer.log` and an atomic schema-v4 artifact manifest (running,
+failed, completed), checks every decoded video frame and its timestamp, image
+size, JSON metadata, file paths and SHA-256. The same output can be consumed by
+an external editor without screen capture or a format-specific AppStage
+plugin. This pilot deliberately does not change the existing Control protocol
+or existing batch recording/snapshot adapter.
