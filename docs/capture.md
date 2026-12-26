@@ -313,7 +313,7 @@ appstage capture-offline --catalog /path/to/host/capture-catalog.json \\
 The executable must be local to the catalog directory and receives configured
 arguments followed by the output directory. It owns fixture creation/cleanup,
 engine startup, readiness, fixed-frame rendering, and producer-specific raw
-format conversion. It must exit nonzero on any incomplete capture. AppStage
+format conversion. It must exit nonzero on any incomplete capture and handle cleanup of its child processes on TERM. AppStage sends TERM at the configured deadline, escalates to SIGKILL after a bounded grace period, and records a failed manifest rather than waiting indefinitely. AppStage
 writes `producer.log` and an atomic schema-v4 artifact manifest (running,
 failed, completed), checks every decoded video frame and its timestamp, image
 size, JSON metadata, file paths and SHA-256. The same output can be consumed by

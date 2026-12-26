@@ -2,6 +2,7 @@ import ArgumentParser
 import AVFoundation
 import CryptoKit
 import CoreVideo
+import Darwin
 import Foundation
 import ImageIO
 
@@ -40,12 +41,15 @@ struct CaptureOfflineCommand: AsyncParsableCommand {
             process.standardOutput = handle
             process.standardError = handle
             try process.run()
-            defer { if process.isRunning { process.terminate() } }
-            let deadline = Date().addingTimeInterval(Double(entry.timeoutSeconds))
-            while process.isRunning && Date() < deadline {
+            // Cancellation and timeouts must not wait indefinitely for a Host
+            // that ignores TERM. The Host owns cleanup of child processes.
+            defer { Self.stopProducer(process) }
+            let clock = ContinuousClock()
+            let deadline = clock.now + .seconds(entry.timeoutSeconds)
+            while process.isRunning && clock.now < deadline {
                 try await Task.sleep(for: .milliseconds(100))
             }
-            if process.isRunning { process.terminate(); process.waitUntilExit(); throw ValidationError("Offline producer timed out.") }
+            if process.isRunning { Self.stopProducer(process); throw ValidationError("Offline producer timed out.") }
             guard process.terminationStatus == 0 else { throw ValidationError("Offline producer failed (\(process.terminationStatus)); see producer.log.") }
             for expected in entry.artifacts {
                 report.artifacts.append(try await OfflineArtifact.validate(expected, directory: output, frameRate: entry.frameRate))
@@ -59,6 +63,21 @@ struct CaptureOfflineCommand: AsyncParsableCommand {
             try? report.write(to: manifest)
             throw error
         }
+    }
+
+    private static func stopProducer(_ process: Process) {
+        guard process.isRunning else { return }
+        let clock = ContinuousClock()
+        let pid = process.processIdentifier
+        process.terminate()
+        let grace = clock.now + .milliseconds(500)
+        while process.isRunning && clock.now < grace { usleep(20_000) }
+        guard process.isRunning else { return }
+        _ = Darwin.kill(pid, SIGKILL)
+        // Never call an unbounded wait on a failed producer, even if the
+        // kernel is slow to reap it. SIGKILL cannot be ignored by user code.
+        let killGrace = clock.now + .milliseconds(500)
+        while process.isRunning && clock.now < killGrace { usleep(20_000) }
     }
 }
 
