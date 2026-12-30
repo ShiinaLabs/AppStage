@@ -6,6 +6,7 @@ let package = Package(
     name: "AppStage",
     platforms: [
         .macOS(.v26),
+        .iOS(.v26),
     ],
     products: [
         .library(name: "AppStage", targets: ["AppStage"]),
@@ -14,6 +15,7 @@ let package = Package(
         .library(name: "AppStageControl", targets: ["AppStageControl"]),
         .library(name: "AppStageOrchestration", targets: ["AppStageOrchestration"]),
         .executable(name: "appstage", targets: ["AppStageCLI"]),
+        .executable(name: "appstage-ios-proof", targets: ["AppStageiOSProof"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.7.0"),
@@ -47,6 +49,11 @@ let package = Package(
                 "AppStageOrchestration",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ]
+        ),
+        .executableTarget(
+            name: "AppStageiOSProof",
+            dependencies: ["AppStage", "AppStageControl"],
+            path: "Fixtures/AppStageiOSProof"
         ),
         .testTarget(
             name: "AppStageTests",
