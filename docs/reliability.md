@@ -14,6 +14,10 @@ correctness and local GUI verification for end-to-end reliability.
 Core CI does not launch GUI apps or exercise Accessibility, ScreenCaptureKit,
 the Fixture Host, or `appstage verify`.
 
+A separate Windows job builds the Go offline runner and Godot producer and
+runs the Go tests with a local fixture process. The [Godot render check](windows-godot.md)
+requires a graphics session, Godot and FFmpeg and runs separately from CI.
+
 ## Local GUI verification
 
 Build AppStage and the deterministic Fixture Host:

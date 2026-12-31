@@ -30,3 +30,19 @@ jobs:
 
       - name: Release build
         run: swift build -c release
+
+  windows-offline:
+    name: Windows offline capture
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build offline runner
+        run: go build -trimpath -o .build/appstage.exe ./Sources/AppStageOffline
+      - name: Build Godot producer
+        run: go build -trimpath -o Fixtures/AppStageGodot/build/producer.exe ./Fixtures/AppStageGodot
+      - name: Offline contract and process tests
+        run: go test -v ./...

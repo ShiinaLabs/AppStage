@@ -9,6 +9,7 @@ AppStage provides these capture commands:
 - `capture-all` discovers Scenarios and writes one MOV for each, plus `manifest.json`.
 - `verify` repeats every discovered Scenario in fresh processes and validates each MOV.
 - `test` lists and runs Host-registered Cases with Case ID filters.
+- `capture-offline` runs a Host-owned renderer and validates its artifacts on macOS or [Windows](windows-godot.md).
 
 ## Case test runner
 
@@ -293,7 +294,7 @@ is discarded, completed outputs are retained, and later Scenarios do not run.
 macOS requires Screen Recording permission for screen capture. Accessibility
 permission is required for real AX interaction with controls.
 
-## Offline renderer Hosts (pilot)
+## Offline renderer Hosts
 
 A render engine can own its deterministic render clock without using a live
 macOS window recorder. `capture-offline` is a separate launch adapter, not a
@@ -313,7 +314,11 @@ appstage capture-offline --catalog /path/to/host/capture-catalog.json \\
 The executable must be local to the catalog directory and receives configured
 arguments followed by the output directory. It owns fixture creation/cleanup,
 engine startup, readiness, fixed-frame rendering, and producer-specific raw
-format conversion. It must exit nonzero on any incomplete capture and handle cleanup of its child processes on TERM. AppStage sends TERM at the configured deadline, escalates to SIGKILL after a bounded grace period, and records a failed manifest rather than waiting indefinitely. AppStage
+format conversion. It must exit nonzero on any incomplete capture. The Swift
+runner sends TERM at the configured deadline, then SIGKILL after a bounded
+grace period. The Host must clean up children on TERM. The Windows Go runner
+launches a local `.exe` and requests termination of its process tree on timeout.
+Both runners record a failed manifest on timeout. AppStage
 writes `producer.log` and an atomic schema-v4 artifact manifest (running,
 failed, completed), checks every decoded video frame and its timestamp, image
 size, JSON metadata, file paths and SHA-256. The same output can be consumed by

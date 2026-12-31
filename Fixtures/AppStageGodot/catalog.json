@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "host": "org.example.appstage.godot",
+  "cases": [{
+    "id": "beacon",
+    "executable": "build/producer.exe",
+    "arguments": [],
+    "frameRate": 30,
+    "timeoutSeconds": 120,
+    "artifacts": [
+      {"name": "beacon.mov", "kind": "video", "width": 1280, "height": 720, "frameCount": 120},
+      {"name": "beacon.png", "kind": "image", "width": 1280, "height": 720},
+      {"name": "host-metadata.json", "kind": "metadata"}
+    ]
+  }]
+}
